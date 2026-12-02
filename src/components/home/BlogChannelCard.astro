@@ -15,17 +15,17 @@ const { src: cardImgSrc, position: cardImgPos } = coverImage(blog.data);
 
 <article class="channel card card--hover">
 	<div class="channel__body">
-		<p class="channel__meta">
+		<p class="channel__meta entry-meta">
 			<span class="channel__label">文章 · </span>
 			{latest && <span class="channel__latest">最新 · </span>}
 			<FormattedDate date={blog.data.pubDate} />
 		</p>
-		<a href={`/blog/${blog.id}/`} class="channel__title">
+		<a href={`/blog/${blog.id}/`} class="channel__title entry-title">
 			{blog.data.title}
 		</a>
 		{
 			blog.data.description && (
-				<p class="channel__desc line-clamp-3">{blog.data.description}</p>
+				<p class="channel__desc entry-desc line-clamp-3">{blog.data.description}</p>
 			)
 		}
 		{
@@ -46,7 +46,7 @@ const { src: cardImgSrc, position: cardImgPos } = coverImage(blog.data);
 			)
 		}
 		<p class="channel__links">
-			<a href={`/blog/${blog.id}/`}>阅读全文 →</a>
+			<a class="more-link" href={`/blog/${blog.id}/`}>阅读全文 →</a>
 		</p>
 	</div>
 </article>

@@ -19,29 +19,29 @@ const { thought, blog, hasMore } = Astro.props;
 </div>
 
 <section
-    class="home-channels"
+    class="home-channels columns-2"
     data-home-channels
     data-has-more={hasMore ? "1" : "0"}
 >
-    <div class="channel-col" data-channel="thoughts">
+    <div class="channel-col columns-2__col" data-channel="thoughts">
         <header class="channel-col__head">
             <a href="/thoughts">碎碎念</a>
         </header>
         {thought && <ThoughtChannelCard thought={thought} latest />}
         <div data-channel-more></div>
         <footer class="channel-col__foot">
-            <a href="/thoughts">查看更多碎碎念 →</a>
+            <a class="more-link" href="/thoughts">查看更多碎碎念 →</a>
         </footer>
     </div>
 
-    <div class="channel-col" data-channel="blogs">
+    <div class="channel-col columns-2__col" data-channel="blogs">
         <header class="channel-col__head">
             <a href="/blog">文章</a>
         </header>
         {blog && <BlogChannelCard blog={blog} latest />}
         <div data-channel-more></div>
         <footer class="channel-col__foot">
-            <a href="/blog">查看更多文章 →</a>
+            <a class="more-link" href="/blog">查看更多文章 →</a>
         </footer>
     </div>
 

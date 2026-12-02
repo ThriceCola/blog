@@ -14,6 +14,7 @@
     --highlight-color: #9bdacf;
     --shadow-color: #8aafa960;
     --quote-bg: #8aafa920;
+    --raise-shadow: -6px 8px 2px 1px var(--shadow-color);
 }
 
 html[data-theme="dark"] {
@@ -281,7 +282,8 @@ video {
 
 .thought-content img,
 .thought-body img,
-.prose img {
+.prose img,
+.prose-compact img {
     opacity: 0;
     transition: opacity 0.5s ease-out;
     background: var(--shadow-color);
@@ -289,7 +291,8 @@ video {
 
 .thought-content img.loaded,
 .thought-body img.loaded,
-.prose img.loaded {
+.prose img.loaded,
+.prose-compact img.loaded {
     opacity: 1;
 }
 
@@ -297,7 +300,8 @@ video {
    still leaving, which opens a hole and lets the two frames drift apart. */
 .thought-content [data-astro-lqip] img,
 .thought-body [data-astro-lqip] img,
-.prose [data-astro-lqip] img {
+.prose [data-astro-lqip] img,
+.prose-compact [data-astro-lqip] img {
     transition: none;
     background-image:
         linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)),
@@ -339,13 +343,91 @@ textarea {
     font-family: inherit;
 }
 
+/* Markdown inside a card: tighter than the article body, shared by
+   thoughts and the home channel cards. */
+.prose-compact {
+    font-size: 0.95em;
+    line-height: 1.75;
+    color: var(--normal-text-color);
+    overflow-wrap: break-word;
+}
+
+.prose-compact p {
+    margin: 0 0 0.6em;
+}
+
+.prose-compact p:last-child {
+    margin-bottom: 0;
+}
+
+.prose-compact a {
+    color: var(--accent-color);
+}
+
+.prose-compact img {
+    max-width: 100%;
+    height: auto;
+    margin: 0.5em 0;
+}
+
+/* Margin on the img sits inside the LQIP box, so the blurred preview
+   shows as a strip around the sharp photo. Keep the gap on the wrapper. */
+.prose-compact [data-astro-lqip] {
+    margin: 0.5em 0;
+}
+
+.prose-compact [data-astro-lqip] img {
+    margin: 0;
+}
+
+.prose-compact blockquote {
+    margin: 0.5em 0;
+}
+
+.prose-compact pre {
+    padding: 1em;
+}
+
+.prose-compact ul,
+.prose-compact ol {
+    padding-left: 1.5em;
+    margin: 0 0 0.8em;
+}
+
+.prose-compact li {
+    margin-bottom: 0.25em;
+}
+
+.prose-compact li:last-child {
+    margin-bottom: 0;
+}
+
+.prose-compact hr {
+    margin: 0.8em 0;
+}
+
+@media (max-width: 480px) {
+    .prose-compact {
+        font-size: 0.9em;
+    }
+}
+
 /* ===== Shared component patterns ===== */
 
-/* Card */
-.card {
+/* Card surface: border, fill, and the offset shadow. */
+.card,
+.slides-bar,
+#loading-bar span {
     border: 1px solid var(--semi-accent-color);
-    box-shadow: -6px 8px 2px 1px var(--shadow-color);
     background-color: var(--background-color);
+    box-shadow: var(--raise-shadow);
+}
+
+.hero-image {
+    box-shadow: var(--raise-shadow);
+}
+
+.card {
     transition: box-shadow 0.3s;
 }
 
@@ -373,12 +455,10 @@ textarea {
     display: none;
 }
 
-/* Bordered cover: the frame is ours, the picture fills it.
-   astro-lqip copies a class onto both its wrapper and the img,
-   so the border stays on this element. */
+/* The frame is ours, the picture fills it. astro-lqip copies a class
+   onto both its wrapper and the img, so sizing stays on this element. */
 .framed-image {
     overflow: hidden;
-    border: 1px solid var(--semi-accent-color);
     line-height: 0;
 }
 
@@ -400,7 +480,7 @@ textarea {
 
 /* The frame owns the box; the LQIP wrapper and the img both fill it.
    An aspect-ratio on the img alone lets Chrome round the wrapper and
-   the bitmap a pixel apart, so the border misses the picture. */
+   the bitmap a pixel apart. */
 .post-image {
     flex-shrink: 0;
     width: 240px;
@@ -497,6 +577,11 @@ textarea {
     box-shadow: -2px 3px 1px 1px var(--shadow-color);
 }
 
+.btn--lg {
+    font-size: 0.9em;
+    padding: 7px 22px;
+}
+
 /* Ghost button — transparent until hover reveals border/shadow */
 .btn-ghost {
     display: inline-flex;
@@ -525,37 +610,18 @@ textarea {
     box-shadow: -2px 3px 1px 1px var(--shadow-color);
 }
 
-.btn-ghost:disabled {
+.btn-ghost:disabled,
+.channel-toggle:disabled {
     cursor: wait;
     opacity: 0.75;
 }
 
-.btn[data-tip]::after {
-    content: attr(data-tip);
-    position: absolute;
-    top: -6px;
-    left: 50%;
-    transform: translate(-50%, -100%);
-    padding: 2px 6px;
-    border: 1px solid var(--semi-accent-color);
-    font-size: 0.75rem;
-    white-space: nowrap;
-    color: var(--semi-accent-color);
-    background: var(--background-color);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.12s;
-}
-
-.btn[data-tip]:hover::after {
-    opacity: 1;
-}
-
-/* Tooltip for non-button elements */
+/* Tooltip for buttons and other elements */
 .tooltip {
     position: relative;
 }
 
+.btn[data-tip]::after,
 .tooltip[data-tip]::after {
     content: attr(data-tip);
     position: absolute;
@@ -574,6 +640,7 @@ textarea {
     z-index: 1;
 }
 
+.btn[data-tip]:hover::after,
 .tooltip[data-tip]:hover::after {
     opacity: 1;
 }
@@ -683,6 +750,117 @@ textarea {
     color: var(--semi-accent-color);
     font-size: 1em;
     margin: 0;
+}
+
+/* Shared title / description / date on post cards */
+.entry-title {
+    font-size: 1.25em;
+    line-height: 1.3;
+    color: var(--normal-text-color);
+}
+
+a.entry-title {
+    display: block;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a.entry-title:link,
+a.entry-title:visited {
+    color: var(--normal-text-color);
+}
+
+.entry-desc {
+    font-size: 0.95em;
+    line-height: 1.5;
+}
+
+.entry-meta {
+    font-size: 0.85em;
+    color: var(--semi-accent-color);
+}
+
+/* "Read more" links under a card or column */
+a.more-link:link,
+a.more-link:visited {
+    font-size: 0.9em;
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+a.more-link:hover {
+    opacity: 0.75;
+}
+
+/* Two independent columns (home channels, thoughts feed) */
+.columns-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--col-gap, 1.5em);
+    row-gap: var(--row-gap, 1.5em);
+    align-items: start;
+}
+
+.columns-2__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-gap, 1.5em);
+    min-width: 0;
+}
+
+/* Circular avatar with a blurred stand-in until the image loads */
+.avatar-wrap {
+    --avatar-size: 42px;
+    display: block;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--semi-accent-color) 18%, transparent);
+}
+
+.avatar-wrap--lg {
+    --avatar-size: 64px;
+}
+
+.avatar-wrap--placeholder {
+    background: transparent;
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    max-width: none;
+    filter: blur(6px);
+    opacity: 0.3;
+    transition:
+        filter 0.4s ease-out,
+        opacity 0.4s ease-out;
+}
+
+.avatar-img.loaded {
+    filter: blur(0);
+    opacity: 1;
+}
+
+.avatar-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 1.1em;
+    font-weight: 600;
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+    border-radius: 50%;
+}
+
+.avatar-wrap--lg .avatar-fallback {
+    font-size: 1.6em;
 }
 
 /* Text truncation */
@@ -841,9 +1019,6 @@ textarea {
     gap: 10px;
     margin-top: 0.75em;
     padding: 6px 8px;
-    border: 1px solid var(--semi-accent-color);
-    background: var(--background-color);
-    box-shadow: -6px 8px 2px 1px var(--shadow-color);
 }
 
 .slides > .slides-bar {

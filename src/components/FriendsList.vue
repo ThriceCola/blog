@@ -145,18 +145,18 @@ function onImgLoad(e: Event) {
         <TransitionGroup tag="div" class="friends-grid" name="flip">
             <div v-for="friend in friends" :key="friend.key" class="friend-card card card--hover">
                 <a :href="friend.url" target="_blank" rel="noopener noreferrer" class="friend-link">
-                    <span v-if="friend.avatar" class="avatar-wrapper">
+                    <span v-if="friend.avatar" class="avatar-wrap">
                         <img
                             :src="friend.avatar"
                             :alt="friend.name"
-                            class="avatar"
+                            class="avatar-img"
                             loading="lazy"
                             @load="onImgLoad"
                             @error="onImgLoad"
                         />
                     </span>
-                    <span v-else class="avatar-wrapper avatar-wrapper--placeholder">
-                        <span class="avatar avatar-placeholder">{{ friend.name.charAt(0) }}</span>
+                    <span v-else class="avatar-wrap avatar-wrap--placeholder">
+                        <span class="avatar-fallback">{{ friend.name.charAt(0) }}</span>
                     </span>
                     <div class="card-body">
                         <span class="name">{{ friend.name }}</span>
@@ -180,18 +180,18 @@ function onImgLoad(e: Event) {
     <Teleport to="body">
         <Transition name="modal">
             <div v-if="showRedirectModal && redirectFriend" class="modal-overlay" @click.self="cancelRedirect">
-                <div class="modal-card">
-                    <span v-if="redirectFriend.avatar" class="redirect-avatar-wrapper">
+                <div class="modal-card card">
+                    <span v-if="redirectFriend.avatar" class="avatar-wrap avatar-wrap--lg">
                         <img
                             :src="redirectFriend.avatar"
                             :alt="redirectFriend.name"
-                            class="redirect-avatar"
+                            class="avatar-img"
                             @load="onImgLoad"
                             @error="onImgLoad"
                         />
                     </span>
-                    <span v-else class="redirect-avatar-wrapper redirect-avatar-wrapper--placeholder">
-                        <span class="redirect-avatar redirect-avatar-placeholder">{{
+                    <span v-else class="avatar-wrap avatar-wrap--lg avatar-wrap--placeholder">
+                        <span class="avatar-fallback">{{
                             redirectFriend.name.charAt(0) }}</span>
                     </span>
                     <div class="redirect-info">
@@ -200,8 +200,8 @@ function onImgLoad(e: Event) {
                     </div>
 
                     <div class="redirect-actions">
-                        <button class="btn btn--cancel" @click="cancelRedirect">取消</button>
-                        <button class="btn btn--go" @click="executeRedirect(redirectFriend)">前往</button>
+                        <button class="btn btn--lg" @click="cancelRedirect">取消</button>
+                        <button class="btn btn--lg" @click="executeRedirect(redirectFriend)">前往</button>
                     </div>
                 </div>
             </div>
@@ -251,55 +251,6 @@ function onImgLoad(e: Event) {
     min-width: 0;
     text-decoration: none;
     color: inherit;
-}
-
-/* ---- LQIP wrapper: background color acts as placeholder before image loads ---- */
-.avatar-wrapper {
-    display: block;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    /* Subtle tinted background that shows through the blurry loading image */
-    background: color-mix(in srgb, var(--semi-accent-color) 18%, transparent);
-}
-
-.avatar-wrapper--placeholder {
-    background: transparent;
-}
-
-.avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    object-fit: cover;
-    display: block;
-    /*
-     * LQIP effect: the real image starts blurred + semi-transparent.
-     * The wrapper's background color shows through as a subtle placeholder.
-     * On load, the image transitions to clear.
-     */
-    filter: blur(6px);
-    opacity: 0.3;
-    transition: filter 0.4s ease-out, opacity 0.4s ease-out;
-}
-
-.avatar.loaded {
-    filter: blur(0);
-    opacity: 1;
-}
-
-.avatar-placeholder {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    font-size: 1.1em;
-    font-weight: 600;
-    color: var(--accent-color);
-    background: color-mix(in srgb, var(--accent-color) 12%, transparent);
-    border-radius: 50%;
 }
 
 .card-body {
@@ -359,63 +310,9 @@ function onImgLoad(e: Event) {
     transition: transform 0.35s ease;
 }
 
-/* ===== Redirect modal (component-specific) ===== */
 .modal-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     gap: 16px;
     padding: 22px 24px 18px;
-    max-width: 380px;
-    width: 100%;
-    text-align: center;
-    background: var(--background-color);
-    border: 1px solid var(--semi-accent-color);
-    box-shadow: -6px 8px 2px 1px var(--shadow-color);
-    animation: modal-enter 0.3s ease;
-}
-
-.redirect-avatar-wrapper {
-    display: block;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: color-mix(in srgb, var(--semi-accent-color) 18%, transparent);
-}
-
-.redirect-avatar-wrapper--placeholder {
-    background: transparent;
-}
-
-.redirect-avatar {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    object-fit: cover;
-    display: block;
-    max-width: none;
-    filter: blur(6px);
-    opacity: 0.3;
-    transition: filter 0.4s ease-out, opacity 0.4s ease-out;
-}
-
-.redirect-avatar.loaded {
-    filter: blur(0);
-    opacity: 1;
-}
-
-.redirect-avatar-placeholder {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    font-size: 1.6em;
-    font-weight: 600;
-    color: var(--accent-color);
-    background: color-mix(in srgb, var(--accent-color) 12%, transparent);
-    border-radius: 50%;
 }
 
 .redirect-info {
@@ -445,30 +342,6 @@ function onImgLoad(e: Event) {
     display: flex;
     gap: 12px;
     margin-top: 4px;
-}
-
-.redirect-actions .btn {
-    font-size: 0.9em;
-    padding: 7px 22px;
-    background: transparent;
-    border: 1px solid var(--semi-accent-color);
-    color: var(--semi-accent-color);
-    box-shadow: -4px 5px 2px 1px var(--shadow-color);
-    border-radius: 0;
-    transition:
-        color 0.2s,
-        border-color 0.2s,
-        box-shadow 0.3s;
-}
-
-.redirect-actions .btn:hover {
-    color: var(--accent-color);
-    border-color: var(--semi-accent-color);
-    box-shadow: -6px 7px 2px 1px var(--shadow-color);
-}
-
-.redirect-actions .btn:active {
-    box-shadow: -2px 3px 1px 1px var(--shadow-color);
 }
 
 @media (max-width: 560px) {
