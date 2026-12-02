@@ -149,7 +149,8 @@ h6 {
     color: var(--normal-text-color);
     line-height: 1.2;
     overflow-wrap: break-word;
-    scroll-margin-top: 2rem;
+    /* Sticky header is 3.5rem. Keep the heading below it when jumping. */
+    scroll-margin-top: calc(3.5rem + 0.75rem);
 }
 
 h1:first-child,
