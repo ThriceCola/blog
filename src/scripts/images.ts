@@ -1,9 +1,15 @@
 const pageLoadBound = new Set<string>();
 
+function hasPixels(img: HTMLImageElement) {
+	return img.naturalWidth > 0;
+}
+
 function revealUnderLqip(img: HTMLImageElement, wrapper: HTMLElement) {
-	// The img onload attribute has already set --opacity to 0, which starts
-	// dissolving the preview. Put it back and paint the sharp photo
-	// underneath while the preview is still opaque, then fade the preview.
+	// Lazy images can fire load before any bitmap exists. The inline onload
+	// would already have cleared the preview, leaving a white frame for the
+	// rest of the download. Wait until pixels are real, then fade.
+	if (wrapper.dataset.lqipDone || !hasPixels(img)) return;
+	wrapper.dataset.lqipDone = "1";
 	wrapper.style.setProperty("--opacity", "1");
 	img.classList.add("loaded");
 	wrapper.offsetHeight;
@@ -29,7 +35,12 @@ export function initLqipImages(root: ParentNode = document) {
 		const img = wrapper.querySelector("img");
 		if (!img || img.dataset.lqipInit) return;
 		img.dataset.lqipInit = "1";
-		if (img.complete) {
+		// The component's onload attribute clears the preview on load, which
+		// for loading="lazy" can run before the download finishes.
+		img.removeAttribute("onload");
+		img.onload = null;
+		if (img.complete && hasPixels(img)) {
+			wrapper.dataset.lqipDone = "1";
 			wrapper.classList.add("lqip-cached");
 			img.style.transition = "none";
 			img.classList.add("loaded");
@@ -37,8 +48,34 @@ export function initLqipImages(root: ParentNode = document) {
 			img.style.transition = "";
 			return;
 		}
-		img.addEventListener("load", () => revealUnderLqip(img, wrapper), { once: true });
-		img.addEventListener("error", () => img.classList.add("loaded"), { once: true });
+		wrapper.style.setProperty("--opacity", "1");
+		const onLoad = () => {
+			if (hasPixels(img)) {
+				revealUnderLqip(img, wrapper);
+				return;
+			}
+			// Early load with an empty bitmap. decode() stays pending until
+			// the bytes are actually decoded, then the preview can leave.
+			img.decode?.().then(
+				() => revealUnderLqip(img, wrapper),
+				() => revealUnderLqip(img, wrapper),
+			);
+		};
+		img.addEventListener("load", onLoad);
+		img.addEventListener("error", () => {
+			wrapper.dataset.lqipDone = "1";
+			img.classList.add("loaded");
+		}, { once: true });
+		// The early load may already have fired before this script ran, so
+		// the listener above never sees it. decode() resolves when the
+		// bitmap exists. Skip cards still hidden, so this doesn't pull
+		// their files early.
+		if (!img.closest(".hidden-post")) {
+			img.decode?.().then(
+				() => revealUnderLqip(img, wrapper),
+				() => {},
+			);
+		}
 	});
 }
 

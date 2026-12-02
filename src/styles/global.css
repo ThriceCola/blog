@@ -232,6 +232,14 @@ video {
    The white wash lives on the preview and eases out with it. */
 [data-astro-lqip] {
     --lqip-ease: 0.65s cubic-bezier(0.25, 0.1, 0.25, 1);
+    /* Floor under the blurred ::after. A lazy image can drop that layer
+       while the file is still downloading; without this the frame is white. */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)),
+        var(--lqip-background);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 [data-astro-lqip]::after {
@@ -249,6 +257,14 @@ video {
 [data-astro-lqip] img {
     opacity: 0;
     transition: none;
+    /* Same floor on the img. Once .loaded makes it opaque, an undecoded
+       bitmap would otherwise paint the empty frame over the wrapper. */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)),
+        var(--lqip-background);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 [data-astro-lqip] img.loaded {
@@ -283,6 +299,12 @@ video {
 .thought-body [data-astro-lqip] img,
 .prose [data-astro-lqip] img {
     transition: none;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)),
+        var(--lqip-background);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 table {
